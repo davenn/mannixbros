@@ -1,0 +1,63 @@
+# Push to main = live on davenn.com in about a minute.
+#
+# Only the contents of site/ are uploaded, into davenn.com's web root:
+#   site/mannixbros.html     -> https://davenn.com/mannixbros.html
+#   site/mannixbros/x.html   -> https://davenn.com/mannixbros/x.html
+#
+# That folder also holds every one of davenn.com's own apps, so two settings
+# below are load-bearing: read the comments on state-name and
+# dangerous-clean-slate before touching them.
+
+name: Deploy to davenn.com
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:   # "Run workflow" button on the Actions tab, to redeploy by hand
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Refuses file names that could overwrite davenn.com's own files, server
+      # code, and code that would wipe other apps' saved data. See the script.
+      - name: Check site files
+        run: bash scripts/check-site.sh
+
+      - name: Check FTP secrets are set
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: |
+          missing=""
+          for v in FTP_SERVER FTP_USERNAME FTP_PASSWORD; do
+            [ -n "${!v}" ] || missing="$missing $v"
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::Missing repository secrets:$missing. The repo owner adds them under Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+
+      - name: Upload to davenn.com
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server:   ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          local-dir: ./site/
+          server-dir: /public_html/
+          # This deploy's own record of what it has uploaded. davenn.com's
+          # deploy keeps its record under the default name in the same folder;
+          # sharing that file would make this deploy delete every davenn.com
+          # file this repo does not have. Under its own name, it only ever
+          # adds, changes or deletes files that came from this repo.
+          state-name: .mannixbros-ftp-state.json
+          # Never true: it would empty davenn.com's web root first.
+          dangerous-clean-slate: false

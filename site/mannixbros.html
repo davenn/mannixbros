@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mannix Bros</title>
+<script>
+// Theme before first paint: the saved choice, else the device's setting.
+(function () {
+    var t = null;
+    try { t = localStorage.getItem('mb_theme'); } catch (e) {}
+    if (t !== 'light' && t !== 'dark') t = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', t);
+})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root, [data-theme="light"] {
+    --page: #ffffff;
+    --surface: #f7f6f3;
+    --surface-2: #efefed;
+    --border: #e8e6e0;
+    --text-primary: #111110;
+    --text-secondary: #555552;
+    --text-muted: #8a8984;
+}
+[data-theme="dark"] {
+    --page: #111110;
+    --surface: #1b1b19;
+    --surface-2: #242422;
+    --border: #2e2e2b;
+    --text-primary: #f2f1ee;
+    --text-secondary: #b5b4b0;
+    --text-muted: #7d7c78;
+}
+
+body {
+    font-family: 'DM Mono', monospace;
+    background: var(--page);
+    color: var(--text-primary);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+header, main, footer { width: 100%; max-width: 880px; margin: 0 auto; padding-left: 1.5rem; padding-right: 1.5rem; }
+
+header {
+    padding-top: 3rem;
+    padding-bottom: 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+}
+h1 { font-size: clamp(2.2rem, 9vw, 3.4rem); font-weight: 500; letter-spacing: -0.05em; line-height: 1; }
+.tagline { color: var(--text-muted); font-size: 13px; margin-top: 0.75rem; }
+
+.theme-btn {
+    font-family: inherit;
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 7px 14px;
+    cursor: pointer;
+}
+.theme-btn:hover { color: var(--text-primary); border-color: var(--text-primary); }
+
+main { flex: 1; padding-bottom: 4rem; }
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 1rem;
+}
+.card {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.25rem;
+    transition: border-color 0.15s, transform 0.15s;
+}
+.card:hover { border-color: var(--text-primary); transform: translateY(-2px); }
+.card .emoji { font-size: 30px; line-height: 1; }
+.card h2 { font-size: 15px; font-weight: 500; margin: 0.9rem 0 0.4rem; }
+.card p { font-size: 12px; color: var(--text-secondary); line-height: 1.55; }
+
+footer {
+    padding-top: 1.5rem;
+    padding-bottom: 2rem;
+    border-top: 1px solid var(--border);
+    font-size: 11px;
+    color: var(--text-muted);
+}
+footer a { color: inherit; }
+</style>
+</head>
+<body>
+
+<header>
+    <div>
+        <h1>Mannix Bros</h1>
+        <p class="tagline">Small apps, built with Claude Code.</p>
+    </div>
+    <button class="theme-btn" id="theme-btn" type="button">Dark</button>
+</header>
+
+<main>
+    <!-- APPS: one <a class="card"> per app, newest first.
+         Each app is one file: site/mannixbros/<name>.html -->
+    <div class="grid">
+        <a class="card" href="/mannixbros/dice.html">
+            <div class="emoji">🎲</div>
+            <h2>Dice</h2>
+            <p>Tap to roll two dice. The starter example: keep it, change it, or delete it.</p>
+        </a>
+    </div>
+</main>
+
+<footer>Hosted on <a href="/">davenn.com</a></footer>
+
+<script>
+(function () {
+    var de = document.documentElement, btn = document.getElementById('theme-btn');
+    function label() { btn.textContent = de.getAttribute('data-theme') === 'dark' ? 'Light' : 'Dark'; }
+    label();
+    btn.addEventListener('click', function () {
+        var t = de.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        de.setAttribute('data-theme', t);
+        try { localStorage.setItem('mb_theme', t); } catch (e) {}
+        label();
+    });
+})();
+</script>
+<script>
+// Anonymous page-view count (see /privacy.html): no cookies, nothing stored on
+// this device. Skipped for Do Not Track, Global Privacy Control, automated
+// browsers, and any device opted out from the stats page.
+(function () {
+    try {
+        var n = navigator, de = document.documentElement;
+        if (!n.sendBeacon || n.webdriver || n.globalPrivacyControl || n.doNotTrack === '1') return;
+        try { if (localStorage.getItem('an_optout') === '1') return; } catch (e) {}
+        var mq = function (q) { return !!(window.matchMedia && matchMedia(q).matches); };
+        var s = Math.min(screen.width, screen.height), t = de.getAttribute('data-theme');
+        n.sendBeacon('/api.php?action=an_hit', JSON.stringify({
+            p: location.pathname,
+            r: document.referrer,
+            d: mq('(pointer: coarse)') ? (s < 600 ? 'mobile' : 'tablet') : 'desktop',
+            i: mq('(display-mode: standalone)') || n.standalone === true,
+            t: t === 'light' || t === 'dark' ? t : (mq('(prefers-color-scheme: dark)') ? 'dark' : 'light'),
+            l: n.language
+        }));
+    } catch (e) {}
+})();
+</script>
+</body>
+</html>
