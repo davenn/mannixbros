@@ -27,7 +27,7 @@ There is **no build step, no framework, no package manager**. What is in
    `.btn`, inputs, `.big`).
 2. Add a card for it at the **top** of the grid in `site/index.html`, in the
    shape shown in the comment there: name, one-line description, "Play →".
-   Card colours rotate on their own, and the "New ideas coming soon" box
+   Card colours rotate on their own, and the "Neat ideas coming soon" box
    hides itself once there is a card.
 3. Make it work well on a phone first. Most visits will be phones.
 4. Run `bash scripts/check-site.sh` and fix anything it reports.
