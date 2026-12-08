@@ -62,8 +62,8 @@ h1 {
 .tagline { color: var(--text-secondary); margin-top: 10px; }
 
 /* Confetti falls like an 80s video game: drawn on a low-resolution screen
-   blown up 4x, so every piece is chunky pixels on a grid, moving in steps at
-   a low frame rate, with faint CRT scanlines. It sits behind everything. The
+   blown up 4x, so every piece is chunky pixels on a grid, stepping straight
+   down at a low frame rate, with faint CRT scanlines. It sits behind everything. The
    logo image has its own black square, so it is blended with the page
    ("lighten") to let pieces show through it instead of revealing the square. */
 .screen {
@@ -187,10 +187,9 @@ footer {
     const css = getComputedStyle(document.documentElement);
     const COLOURS = ['--red', '--orange', '--yellow', '--green', '--cyan'].map(v => css.getPropertyValue(v).trim());
 
-    // Sprite frames of one piece flipping over as it falls ('#' = lit pixel):
-    // wide, narrow, edge-on, then the same mirrored, like a flip-book.
-    const A = ['.###', '###.'], B = ['.##', '##.'], C = ['##'], D = ['##.', '.##'], E = ['###.', '.###'];
-    const FRAMES = [A, B, C, D, E, D, C, B].map(rows =>
+    // The two pixel shapes a piece can be ('#' = lit pixel), slanted either
+    // way like the confetti in the logo. A piece keeps its shape as it falls.
+    const SHAPES = [['.###', '###.'], ['###.', '.###']].map(rows =>
         rows.flatMap((row, y) => [...row].flatMap((ch, x) => ch === '#' ? [[x, y]] : [])));
 
     const still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -203,9 +202,7 @@ footer {
         p.x = rnd(W);
         p.y = anywhere ? rnd(H) : -3 * p.s;
         p.every = p.s === 2 ? 1 : 1 + rnd(2);   // ticks per step down
-        p.frame = rnd(FRAMES.length);
-        p.spin = 2 + rnd(3);                     // ticks per sprite frame
-        p.drift = Math.random() < 0.5 ? -1 : 1;
+        p.shape = SHAPES[rnd(SHAPES.length)];
         p.colour = COLOURS[rnd(COLOURS.length)];
         return p;
     }
@@ -226,7 +223,7 @@ footer {
         ctx.clearRect(0, 0, W, H);
         for (const p of pieces) {
             ctx.fillStyle = p.colour;
-            for (const [x, y] of FRAMES[p.frame]) ctx.fillRect(p.x + x * p.s, p.y + y * p.s, p.s, p.s);
+            for (const [x, y] of p.shape) ctx.fillRect(p.x + x * p.s, p.y + y * p.s, p.s, p.s);
         }
     }
 
@@ -234,11 +231,6 @@ footer {
         tick++;
         for (const p of pieces) {
             if (tick % p.every === 0) p.y += p.s;
-            if (tick % p.spin === 0) p.frame = (p.frame + 1) % FRAMES.length;
-            if (tick % 10 === 0) {
-                if (Math.random() < 0.3) p.drift = -p.drift;
-                p.x = (p.x + p.drift + W) % W;
-            }
             if (p.y > H) spawn(p, false);
         }
         draw();
