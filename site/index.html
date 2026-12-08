@@ -61,11 +61,10 @@ h1 {
 }
 .tagline { color: var(--text-secondary); margin-top: 10px; }
 
-/* Confetti falls like an 80s video game: drawn on a low-resolution screen
-   blown up 3x, so every piece is chunky pixels on a grid, stepping straight
-   down at a low frame rate. It sits behind everything. The
-   logo image has its own black square, so it is blended with the page
-   ("lighten") to let pieces show through it instead of revealing the square. */
+/* Confetti in the logo's exact shape falls behind everything, stepping down
+   at a low frame rate like an 80s video game. The logo image has its own
+   black square, so it is blended with the page ("lighten") to let pieces
+   show through it instead of revealing the square. */
 .screen {
     position: fixed;
     inset: 0;
@@ -73,13 +72,7 @@ h1 {
     overflow: hidden;
     pointer-events: none;
 }
-.screen canvas {
-    position: absolute;
-    left: 0;
-    top: 0;
-    image-rendering: crisp-edges;
-    image-rendering: pixelated;
-}
+.screen canvas { position: absolute; left: 0; top: 0; }
 .hero img { mix-blend-mode: lighten; }
 
 /* ── Apps ── */
@@ -174,32 +167,15 @@ footer {
 {
     const cv = document.querySelector('.screen canvas');
     const ctx = cv.getContext('2d');
-    const PX = 3;    // one chunky pixel, in CSS pixels
-    const FPS = 12;  // a low frame rate makes the motion step like old hardware
+    const FPS = 12;  // a low frame rate makes pieces step down like old hardware
     const css = getComputedStyle(document.documentElement);
     const COLOURS = ['--red', '--orange', '--yellow', '--green', '--cyan'].map(v => css.getPropertyValue(v).trim());
 
-    // Each piece is a pixel version of the logo's confetti: an isometric
-    // parallelogram with upright sides, whose top and bottom edges drop one
-    // pixel for every two across (the cube's angle). It leans either way.
-    // Small:  ##..    Big: ##....
-    //         ####         ######
-    //         ####         ######
-    //         ####         ######
-    //         ..##         ######
-    //                      ######
-    //                      ..####
-    //                      ....##
-    const shape = (w, h, lean) => {
-        const px = [];
-        for (let c = 0; c < w; c++) {
-            const top = Math.floor((lean ? w - 1 - c : c) / 2);
-            for (let r = 0; r < h; r++) px.push([c, top + r]);
-        }
-        return px;
-    };
-    const SMALL = [shape(4, 4, false), shape(4, 4, true)];
-    const BIG = [shape(6, 6, false), shape(6, 6, true)];
+    // Each piece is the logo's confetti shape: a parallelogram with upright
+    // sides whose top and bottom edges slope at the cube's angle. Measured
+    // from the logo, a piece stands 0.8 of its width tall and its edges drop
+    // 0.55 of its width. It leans either way, as in the logo.
+    const TALL = 0.8, DROP = 0.55;
 
     const still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
     const rnd = n => Math.floor(Math.random() * n);
@@ -207,24 +183,27 @@ footer {
     const pieces = [];
 
     function spawn(p, anywhere) {
-        const big = Math.random() < 0.3;         // big pieces are "nearer", so faster
-        p.shape = (big ? BIG : SMALL)[rnd(2)];
-        p.dy = big ? 2 : 1;                       // pixels per step down
-        p.every = big ? 1 : 1 + rnd(2);           // ticks per step down
+        const big = Math.random() < 0.3;        // big pieces are "nearer", so faster
+        p.w = big ? 14 : 10;                     // width in CSS pixels
+        p.lean = Math.random() < 0.5;
+        p.dy = big ? 8 : 4;                      // pixels per step down
+        p.every = big ? 1 : 1 + rnd(2);          // ticks per step down
         p.x = rnd(W);
-        p.y = anywhere ? rnd(H) : -10;
+        p.y = anywhere ? rnd(H) : -2 * p.w;
         p.colour = COLOURS[rnd(COLOURS.length)];
         return p;
     }
 
     function size() {
-        W = Math.ceil(innerWidth / PX);
-        H = Math.ceil(innerHeight / PX);
-        cv.width = W;
-        cv.height = H;
-        cv.style.width = W * PX + 'px';
-        cv.style.height = H * PX + 'px';
-        const want = Math.round(Math.min(40, Math.max(14, innerWidth / 34)));
+        const dpr = window.devicePixelRatio || 1;
+        W = innerWidth;
+        H = innerHeight;
+        cv.width = Math.round(W * dpr);
+        cv.height = Math.round(H * dpr);
+        cv.style.width = W + 'px';
+        cv.style.height = H + 'px';
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        const want = Math.round(Math.min(40, Math.max(14, W / 34)));
         while (pieces.length < want) pieces.push(spawn({}, true));
         pieces.length = want;
     }
@@ -232,8 +211,16 @@ footer {
     function draw() {
         ctx.clearRect(0, 0, W, H);
         for (const p of pieces) {
+            const w = p.w, h = w * TALL, d = w * DROP;
+            const left = p.lean ? d : 0, right = p.lean ? 0 : d;  // how far each side starts down
             ctx.fillStyle = p.colour;
-            for (const [x, y] of p.shape) ctx.fillRect(p.x + x, p.y + y, 1, 1);
+            ctx.beginPath();
+            ctx.moveTo(p.x, p.y + left);
+            ctx.lineTo(p.x + w, p.y + right);
+            ctx.lineTo(p.x + w, p.y + right + h);
+            ctx.lineTo(p.x, p.y + left + h);
+            ctx.closePath();
+            ctx.fill();
         }
     }
 
