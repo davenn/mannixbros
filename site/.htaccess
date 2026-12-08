@@ -1,0 +1,13 @@
+# Never serve hidden files: .env holds the database login, and the deploy
+# keeps its state file here too. The deploy checks that /.env answers 403.
+# Same syntax as the deny-all file davenn.com's API writes on this host.
+Options -Indexes
+<FilesMatch "^\.">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>

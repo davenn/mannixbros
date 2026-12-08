@@ -55,6 +55,7 @@ a lot.
 
 ## House rules (Claude already knows these)
 
-- Apps save data in the browser on each device. Want shared data or logins
-  across devices? Ask Davenn to set up a database first.
+- Apps can save things on your phone, or in the site's own database when
+  everyone should see the same thing (high scores, shared lists). Just say
+  what you want saved; Claude picks the right one.
 - Never paste a password or API key into a chat or a file.

@@ -88,6 +88,15 @@ jobs:
             done < local.txt
             if [ -s live.txt ] && [ "$missing" = 0 ]; then
               echo "Live: $url"
+              # .env holds the database login: it must never be served.
+              # site/.htaccess refuses every hidden file, so this is 403
+              # whether or not .env exists yet.
+              envcode=$(curl -s -o /dev/null --max-time 20 -w '%{http_code}' "${url}.env" || true)
+              if [ "$envcode" != 403 ]; then
+                echo "::error::${url}.env answered HTTP $envcode instead of 403: the database login could be exposed. Check site/.htaccess."
+                exit 1
+              fi
+              echo "Protected: ${url}.env -> 403"
               exit 0
             fi
             got="$got, $missing of $(wc -l < local.txt) lines missing${first:+, first: $first}"

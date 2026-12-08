@@ -14,6 +14,9 @@ There is **no build step, no framework, no package manager**. What is in
 | `site/<app>.html` | One file per app, HTML + CSS + JS inline → `mannixbros.com/<app>.html` |
 | `site/<app>/...` | Images or other files one app needs, if any |
 | `site/logo-white.webp`, `site/logo-black.webp`, `site/favicon.svg`, `site/favicon.png`, `site/apple-touch-icon.png` | The logo, transparent: a white cube for dark mode and a dark one for light. The icons are made from it: the tab icon is transparent, a white cube on dark tab bars and a dark one on light (the SVG switches; the PNG, dark, is for browsers without SVG icons); the home-screen icon stays on black because phones fill transparency anyway |
+| `site/api.php` | The server side of every app, in one file, on mannixbros.com's own database → `mannixbros.com/api.php?action=…` |
+| `site/.htaccess` | Refuses every hidden file, above all `.env` |
+| `.env` (server only) | The database login, beside `api.php` in the site's folder. Never in git: the owner keeps it in cPanel |
 | `templates/app.html` | Starting point for a new app. Not deployed |
 | `scripts/check-site.sh` | Guardrail that CI runs before every deploy. Not deployed |
 | `.github/workflows/deploy.yml` | Push to `main` → check, FTP upload of `site/`, then confirm it's live |
@@ -63,16 +66,36 @@ colours.
 
 ## Rules
 
-- Prefer apps that keep their data in the browser (`localStorage`, keys
-  prefixed `mb_<app>_`). That needs no server and can't break anything else.
-- **Server code (PHP) and databases:** the hosting is shared with davenn.com,
-  the repo owner Davenn's site, on the same account. PHP here could read that
-  site's files, so ask the user before adding the first PHP file. Never read,
-  include or list files outside this site's own folder, and never accept file
-  uploads, without the user agreeing first. There is no database yet: the
-  owner has to create one before any app can use it.
+- **Data that stays on one device** (settings, a personal best) goes in
+  `localStorage`, keys prefixed `mb_<app>_`.
+- **Data that is shared or must outlast the device** (high scores, lists
+  everyone sees, anything across phones) goes in **mannixbros.com's own
+  MySQL database, through `site/api.php`**. That is the only database new
+  apps use. Never connect to davenn.com's database, never call
+  `davenn.com/api.php`, and never ask for its login.
+- **How to add to `api.php`:** create the app's tables in the CREATE TABLES
+  block, named with the app's prefix (`tips_scores`), and add its endpoints
+  as guard clauses at column 0 in the APP ENDPOINTS section, also prefixed
+  (`?action=tips_add`), each with a short comment above it saying what it is
+  for. Use prepared statements for every value from a request. Pages call it
+  with `fetch('/api.php?action=…')`.
+- **Anything that writes is open to the whole internet.** Validate and cap
+  every field's length, and cap how often one visitor can write (a table of
+  recent writes per IP, checked before inserting), so nobody can flood the
+  database. No sign-ins or passwords unless the user asks for them.
+- **One server file.** Keep all server code in `site/api.php`; no other PHP
+  files. The hosting is shared with davenn.com (the repo owner Davenn's
+  site) on the same account, so PHP here could read that site's files:
+  never read, include or list anything outside this site's folder, and
+  never accept file uploads, without the user agreeing first.
+- **The database must exist first.** Until the owner has created it and the
+  `.env`, `api.php` answers 503 "The database is not set up yet." Check with
+  `https://mannixbros.com/api.php?action=ping`, which answers `{"ok":true}`
+  once it works. If it doesn't, tell the user the owner has to finish setup;
+  it is not fixable from code.
 - **No secrets** (API keys, passwords, tokens) in any file. The FTP login
-  lives only in GitHub's repository secrets.
+  lives only in GitHub's repository secrets, the database login only in the
+  server's `.env`. Never commit a `.env`; the site check refuses one.
 - **Don't edit `.github/workflows/deploy.yml` or `scripts/check-site.sh`**
   unless asked. Never set `dangerous-clean-slate: true`: it empties the
   site's folder before uploading.
