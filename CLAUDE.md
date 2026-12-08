@@ -45,7 +45,8 @@ on near-black, with confetti in five colours.
 - **Confetti colours** are the only accents: red `#eb001d`, orange
   `#eb4b14`, yellow `#fdda00`, green `#26db6e`, cyan `#09bfdc` (the tokens
   `--red` … `--cyan`). Each app picks one as `--accent`.
-- **Type**: Silkscreen (pixel font) for titles, buttons and big numbers;
+- **Type**: Silkscreen (pixel font) for titles, buttons and big numbers,
+  always at its regular weight: its bold fills in the M so it reads as an H.
   DM Mono for everything you read.
 - **Pixel shapes**: square corners, hard offset shadows in a confetti colour
   (`6px 6px 0`), no blur, no gradients, no rounded corners.
