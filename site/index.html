@@ -61,8 +61,9 @@ h1 {
 }
 .tagline { color: var(--text-secondary); margin-top: 10px; }
 
-/* Confetti in the logo's exact shape falls behind everything, stepping down
-   at a low frame rate like an 80s video game. The logo image has its own
+/* Confetti in the logo's exact shape pops up in random places behind
+   everything and fades in and out in a few hard steps, like an 80s video
+   game. The logo image has its own
    black square, so it is blended with the page ("lighten") to let pieces
    show through it instead of revealing the square. */
 .screen {
@@ -167,7 +168,10 @@ footer {
 {
     const cv = document.querySelector('.screen canvas');
     const ctx = cv.getContext('2d');
-    const FPS = 12;  // a low frame rate makes pieces step down like old hardware
+    const FPS = 12;    // a low frame rate makes the fades step like old hardware
+    const LEVELS = 4;  // fades go through 25%, 50%, 75%, 100%: no smooth dissolve
+    const STEP = 2;    // ticks per fade level
+    const FADE = LEVELS * STEP;
     const css = getComputedStyle(document.documentElement);
     const COLOURS = ['--red', '--orange', '--yellow', '--green', '--cyan'].map(v => css.getPropertyValue(v).trim());
 
@@ -179,19 +183,30 @@ footer {
 
     const still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
     const rnd = n => Math.floor(Math.random() * n);
-    let W = 0, H = 0, tick = 0;
+    let W = 0, H = 0;
     const pieces = [];
 
-    function spawn(p, anywhere) {
-        const big = Math.random() < 0.3;        // big pieces are "nearer", so faster
-        p.w = big ? 14 : 10;                     // width in CSS pixels
+    // A piece waits, fades in, stays a while, fades out, then turns up
+    // somewhere else. t counts its ticks; below zero it is still waiting.
+    function spawn(p, first) {
+        p.w = Math.random() < 0.3 ? 14 : 10;
         p.lean = Math.random() < 0.5;
-        p.dy = big ? 8 : 4;                      // pixels per step down
-        p.every = big ? 1 : 1 + rnd(2);          // ticks per step down
-        p.x = rnd(W);
-        p.y = anywhere ? rnd(H) : -2 * p.w;
+        p.x = 4 + rnd(Math.max(1, W - 24));
+        p.y = 4 + rnd(Math.max(1, H - 24));
         p.colour = COLOURS[rnd(COLOURS.length)];
+        p.hold = 18 + rnd(36);                       // 1.5 to 4.5 seconds lit
+        const life = FADE + p.hold + FADE;
+        p.t = first ? rnd(life) - rnd(24) : -rnd(30); // stagger, so they don't sync
         return p;
+    }
+
+    function alpha(p) {
+        const t = p.t;
+        if (t < 0) return 0;
+        if (t < FADE) return (Math.floor(t / STEP) + 1) / LEVELS;
+        if (t < FADE + p.hold) return 1;
+        const u = t - FADE - p.hold;
+        return Math.max(0, LEVELS - Math.floor(u / STEP) - 1) / LEVELS;
     }
 
     function size() {
@@ -206,13 +221,17 @@ footer {
         const want = Math.round(Math.min(40, Math.max(14, W / 34)));
         while (pieces.length < want) pieces.push(spawn({}, true));
         pieces.length = want;
+        for (const p of pieces) if (p.x > W - 20 || p.y > H - 20) spawn(p, false);
     }
 
     function draw() {
         ctx.clearRect(0, 0, W, H);
         for (const p of pieces) {
+            const a = still ? 1 : alpha(p);
+            if (!a) continue;
             const w = p.w, h = w * TALL, d = w * DROP;
             const left = p.lean ? d : 0, right = p.lean ? 0 : d;  // how far each side starts down
+            ctx.globalAlpha = a;
             ctx.fillStyle = p.colour;
             ctx.beginPath();
             ctx.moveTo(p.x, p.y + left);
@@ -222,13 +241,13 @@ footer {
             ctx.closePath();
             ctx.fill();
         }
+        ctx.globalAlpha = 1;
     }
 
     function step() {
-        tick++;
         for (const p of pieces) {
-            if (tick % p.every === 0) p.y += p.dy;
-            if (p.y > H) spawn(p, false);
+            p.t++;
+            if (p.t >= FADE + p.hold + FADE) spawn(p, false);
         }
         draw();
     }
