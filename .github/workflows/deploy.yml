@@ -44,6 +44,14 @@ jobs:
             echo "::error::Missing repository secrets:$missing. The repo owner adds them under Settings > Secrets and variables > Actions."
             exit 1
           fi
+          # Say what is wrong with the server name without printing it.
+          bad() { echo "::error::FTP_SERVER $1. It must be the bare host name, the same value davenndotcom's FTP_SERVER secret has."; exit 1; }
+          case "$FTP_SERVER" in *[[:space:]]*) bad "has a space or line break in it (often from pasting)" ;; esac
+          case "$FTP_SERVER" in *://*) bad "starts with a prefix like ftp://; remove it" ;; esac
+          case "$FTP_SERVER" in */*) bad "has a / in it; remove any folder path" ;; esac
+          case "$FTP_SERVER" in *@*) bad "has an @ in it, so it looks like the username, not the server" ;; esac
+          case "$FTP_SERVER" in *:*) bad "has a : in it; remove any port number" ;; esac
+          getent hosts "$FTP_SERVER" > /dev/null || bad "is not a name the internet can find; check its spelling"
 
       - name: Upload to davenn.com
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
