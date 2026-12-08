@@ -6,6 +6,17 @@
 <title>Mannix Bros</title>
 <meta name="description" content="Mannix Bros: 2 brothers, neat ideas.">
 <meta name="theme-color" content="#0c0c0c">
+<script>
+// Theme before first paint, so there is no flash: the saved choice, else
+// dark (the logo's own look). mb_theme is shared by every page on the site.
+(function () {
+    var t = null;
+    try { t = localStorage.getItem('mb_theme'); } catch (e) {}
+    t = t === 'light' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', t);
+    if (t === 'light') document.querySelector('meta[name="theme-color"]').setAttribute('content', '#f5f4f0');
+})();
+</script>
 <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png">
 <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -13,9 +24,11 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Silkscreen:wght@400&display=swap" rel="stylesheet">
 <style>
-/* The look comes from the logo: a white pixel-lettered cube on near-black,
-   with confetti in five colours. Keep every page on these tokens. */
-:root {
+/* The look comes from the logo: a pixel-lettered cube with confetti in five
+   colours. Dark is the logo's own look and the default; light swaps the
+   page to off-white and the cube to near-black. Keep every page on these
+   tokens. */
+:root, [data-theme="dark"] {
     color-scheme: dark;
     --page: #0c0c0c;
     --surface: #151515;
@@ -23,6 +36,17 @@
     --text-primary: #ffffff;
     --text-secondary: #b9b9b9;
     --text-muted: #7a7a7a;
+}
+[data-theme="light"] {
+    color-scheme: light;
+    --page: #f5f4f0;
+    --surface: #ffffff;
+    --border: #111111;
+    --text-primary: #111111;
+    --text-secondary: #4a4a4a;
+    --text-muted: #7c7c7c;
+}
+:root {
     --red: #eb001d;
     --orange: #eb4b14;
     --yellow: #fdda00;
@@ -52,6 +76,9 @@ body {
     padding: clamp(40px, 8vw, 88px) 16px clamp(36px, 6vw, 64px);
 }
 .hero img { width: clamp(150px, 34vw, 230px); height: auto; display: block; }
+/* One logo per theme. Scoped like the img rule above so it wins over it. */
+.hero img.logo-light, [data-theme="light"] .hero img.logo-dark { display: none; }
+[data-theme="light"] .hero img.logo-light { display: block; }
 h1 {
     font-family: var(--pixel);
     font-weight: 400;
@@ -64,9 +91,7 @@ h1 {
 
 /* Confetti in the logo's exact shape pops up in random places behind
    everything and fades in and out in a few hard steps, like an 80s video
-   game. The logo image has its own
-   black square, so it is blended with the page ("lighten") to let pieces
-   show through it instead of revealing the square. */
+   game. The logo images are transparent, so pieces show through them. */
 .screen {
     position: fixed;
     inset: 0;
@@ -75,7 +100,29 @@ h1 {
     pointer-events: none;
 }
 .screen canvas { position: absolute; left: 0; top: 0; }
-.hero img { mix-blend-mode: lighten; }
+
+/* ── Theme button: a pixel sun in dark mode, a pixel moon in light ── */
+.theme-btn {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    background: var(--surface);
+    border: 2px solid var(--border);
+    box-shadow: 3px 3px 0 var(--cyan);
+    color: var(--text-primary);
+    cursor: pointer;
+    transition: transform 0.08s, box-shadow 0.08s;
+}
+.theme-btn:active { transform: translate(3px, 3px); box-shadow: 0 0 0 var(--cyan); }
+.theme-btn:focus-visible { outline: 2px dashed var(--cyan); outline-offset: 4px; }
+.theme-btn svg { width: 18px; height: 18px; shape-rendering: crispEdges; }
+.theme-btn .sun { color: var(--yellow); }
+.icon-moon, [data-theme="light"] .icon-sun { display: none; }
+[data-theme="light"] .icon-moon { display: block; }
 
 /* ── Apps ── */
 main {
@@ -119,6 +166,7 @@ main {
 .card h2 { font-family: var(--pixel); font-weight: 400; font-size: 20px; line-height: 1.15; }
 .card p { color: var(--text-secondary); font-size: 13px; margin-top: 8px; }
 .card .go { display: inline-block; margin-top: 14px; font-family: var(--pixel); font-size: 13px; color: var(--c); }
+[data-theme="light"] .card .go { color: var(--text-primary); box-shadow: inset 0 -4px 0 var(--c); }
 
 /* Shown only while there are no cards. */
 .empty {
@@ -142,7 +190,12 @@ footer {
 <div class="screen" aria-hidden="true"><canvas></canvas></div>
 
 <header class="hero">
-    <img src="/logo.webp" width="500" height="500" alt="Mannix Bros logo: a white pixel cube with the letters MB">
+    <button class="theme-btn" id="theme-btn" type="button" aria-label="Switch to light mode" title="Switch to light mode">
+        <svg class="icon-sun sun" viewBox="0 0 9 9" aria-hidden="true"><path fill="currentColor" d="M4 0h1v2H4zM4 7h1v2H4zM0 4h2v1H0zM7 4h2v1H7zM1 1h1v1H1zM7 1h1v1H7zM1 7h1v1H1zM7 7h1v1H7zM3 3h3v3H3z"/></svg>
+        <svg class="icon-moon" viewBox="0 0 9 9" aria-hidden="true"><path fill="currentColor" d="M2 0h4v1H2zM1 1h3v1H1zM0 2h3v5H0zM1 7h3v1H1zM2 8h4v1H2z"/></svg>
+    </button>
+    <img class="logo-dark" src="/logo-white.webp" width="500" height="500" alt="Mannix Bros logo: a pixel cube with the letters MB">
+    <img class="logo-light" src="/logo-black.webp" width="500" height="500" alt="Mannix Bros logo: a pixel cube with the letters MB">
     <h1>Mannix Bros</h1>
     <p class="tagline">2 brothers, neat ideas</p>
 </header>
@@ -165,6 +218,29 @@ footer {
 
 <footer>mannixbros.com</footer>
 
+<script>
+{
+    // Light/dark toggle. The choice is saved in mb_theme, which every page
+    // reads before it paints.
+    const de = document.documentElement;
+    const btn = document.getElementById('theme-btn');
+    const meta = document.querySelector('meta[name="theme-color"]');
+    const sync = () => {
+        const light = de.getAttribute('data-theme') === 'light';
+        const label = light ? 'Switch to dark mode' : 'Switch to light mode';
+        btn.setAttribute('aria-label', label);
+        btn.title = label;
+        meta.setAttribute('content', light ? '#f5f4f0' : '#0c0c0c');
+    };
+    sync();
+    btn.addEventListener('click', () => {
+        const next = de.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+        de.setAttribute('data-theme', next);
+        try { localStorage.setItem('mb_theme', next); } catch (e) {}
+        sync();
+    });
+}
+</script>
 <script>
 {
     const cv = document.querySelector('.screen canvas');

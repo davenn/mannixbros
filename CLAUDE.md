@@ -13,7 +13,7 @@ There is **no build step, no framework, no package manager**. What is in
 | `site/index.html` | Home page, a grid of app cards → `mannixbros.com/` |
 | `site/<app>.html` | One file per app, HTML + CSS + JS inline → `mannixbros.com/<app>.html` |
 | `site/<app>/...` | Images or other files one app needs, if any |
-| `site/logo.webp`, `site/favicon.svg`, `site/favicon.png`, `site/apple-touch-icon.png` | The logo, and the icons made from it: the tab icon is transparent, a white cube on dark tab bars and a dark one on light (the SVG switches; the PNG, dark, is for browsers without SVG icons); the home-screen icon stays on black because phones fill transparency anyway |
+| `site/logo-white.webp`, `site/logo-black.webp`, `site/favicon.svg`, `site/favicon.png`, `site/apple-touch-icon.png` | The logo, transparent: a white cube for dark mode and a dark one for light. The icons are made from it: the tab icon is transparent, a white cube on dark tab bars and a dark one on light (the SVG switches; the PNG, dark, is for browsers without SVG icons); the home-screen icon stays on black because phones fill transparency anyway |
 | `templates/app.html` | Starting point for a new app. Not deployed |
 | `scripts/check-site.sh` | Guardrail that CI runs before every deploy. Not deployed |
 | `.github/workflows/deploy.yml` | Push to `main` → check, FTP upload of `site/`, then confirm it's live |
@@ -22,9 +22,10 @@ There is **no build step, no framework, no package manager**. What is in
 ## Making a new app
 
 1. Copy `templates/app.html` to `site/<short-lowercase-name>.html` and build
-   the app in that one file. Keep the template's top bar (logo + "Mannix
-   Bros" linking home), its tokens and its building blocks (`.panel`,
-   `.btn`, inputs, `.big`).
+   the app in that one file. Keep the template's theme stamp at the top of
+   `<head>`, its top bar (logo + "Mannix Bros" linking home, and the theme
+   button), its tokens and its building blocks (`.panel`, `.btn`, inputs,
+   `.big`).
 2. Add a card for it at the **top** of the grid in `site/index.html`, in the
    shape shown in the comment there: name, one-line description, "Play →".
    Card colours rotate on their own, and the "Neat ideas coming soon" box
@@ -37,11 +38,20 @@ deploy removes it from the server too.
 
 ## Look
 
-Everything follows the logo (`site/logo.webp`): a white pixel-lettered cube
-on near-black, with confetti in five colours.
+Everything follows the logo: a pixel-lettered cube with confetti in five
+colours.
 
-- **Dark only**: page `#0c0c0c`, white text and 2px white borders. No light
-  theme and no theme switch.
+- **Two themes, dark by default** (the logo's own look). Dark: page
+  `#0c0c0c`, white text and 2px white borders. Light: page `#f5f4f0`,
+  near-black text and borders, white surfaces. The theme button on every
+  page saves the choice in `localStorage['mb_theme']`, and the stamp script
+  in `<head>` applies it before the page paints, so the whole site follows
+  one choice. Use only the tokens, so both themes work; show
+  `logo-white.webp` in dark and `logo-black.webp` in light.
+- **Bright colours as text**: yellow, cyan and green are unreadable on white,
+  so in light mode text that would be a confetti colour becomes
+  `--text-primary` with the colour as a shadow or underline (see `.big` in
+  the template and `.go` on the home page).
 - **Confetti colours** are the only accents: red `#eb001d`, orange
   `#eb4b14`, yellow `#fdda00`, green `#26db6e`, cyan `#09bfdc` (the tokens
   `--red` … `--cyan`). Each app picks one as `--accent`.
