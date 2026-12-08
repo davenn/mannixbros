@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- TEMPLATE: copy to site/<name>.html for a new app. This folder is not deployed. -->
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>App Name · Mannix Bros</title>
+<meta name="theme-color" content="#0c0c0c">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* Same tokens as the home page: near-black, white, five confetti colours. */
+:root {
+    color-scheme: dark;
+    --page: #0c0c0c;
+    --surface: #151515;
+    --border: #ffffff;
+    --text-primary: #ffffff;
+    --text-secondary: #b9b9b9;
+    --text-muted: #7a7a7a;
+    --red: #eb001d;
+    --orange: #eb4b14;
+    --yellow: #fdda00;
+    --green: #26db6e;
+    --cyan: #09bfdc;
+    --pixel: 'Silkscreen', 'DM Mono', monospace;
+    --accent: var(--yellow);   /* pick one confetti colour per app */
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; min-width: 0; }
+html, body { height: 100%; }
+html { background: var(--page); }
+body {
+    font: 15px/1.6 'DM Mono', monospace;
+    color: var(--text-primary);
+    display: flex;
+    flex-direction: column;
+}
+
+/* ── Top bar: back home ── */
+.top { display: flex; align-items: center; padding: 12px 16px; }
+.home { display: flex; align-items: center; gap: 10px; color: var(--text-secondary); text-decoration: none; font-family: var(--pixel); font-size: 13px; }
+.home img { width: 36px; height: 36px; display: block; }
+.home:hover { color: var(--text-primary); }
+
+main {
+    flex: 1;
+    width: 100%;
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 16px 16px 48px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+h1 { font-family: var(--pixel); font-weight: 700; font-size: clamp(30px, 7vw, 44px); line-height: 1.05; }
+.lead { color: var(--text-secondary); }
+
+/* ── Building blocks ── */
+.panel { background: var(--surface); border: 2px solid var(--border); box-shadow: 6px 6px 0 var(--accent); padding: 20px; }
+label { display: block; font-size: 13px; color: var(--text-secondary); margin-bottom: 6px; }
+input, select {
+    width: 100%;
+    font: 16px 'DM Mono', monospace;
+    color: var(--text-primary);
+    background: var(--page);
+    border: 2px solid var(--text-muted);
+    padding: 10px 12px;
+}
+input:focus, select:focus { outline: none; border-color: var(--accent); }
+.btn {
+    font-family: var(--pixel);
+    font-size: 16px;
+    font-weight: 700;
+    min-height: 48px;
+    padding: 10px 26px;
+    color: #0c0c0c;
+    background: var(--accent);
+    border: 2px solid var(--border);
+    box-shadow: 4px 4px 0 var(--border);
+    cursor: pointer;
+    transition: transform 0.08s, box-shadow 0.08s;
+}
+.btn:active { transform: translate(4px, 4px); box-shadow: 0 0 0 var(--border); }
+.btn:focus-visible { outline: 2px dashed var(--accent); outline-offset: 4px; }
+.big { font-family: var(--pixel); font-size: clamp(44px, 14vw, 72px); line-height: 1; color: var(--accent); }
+</style>
+</head>
+<body>
+
+<div class="top">
+    <a class="home" href="/"><img src="/logo.webp" width="500" height="500" alt="">Mannix Bros</a>
+</div>
+
+<main>
+    <h1>App Name</h1>
+    <p class="lead">One line on what it does.</p>
+
+    <section class="panel">
+        <label for="name">Example input</label>
+        <input id="name" type="text" placeholder="Type something">
+    </section>
+
+    <div class="big" id="result">0</div>
+    <div><button class="btn" id="go" type="button">Go</button></div>
+</main>
+
+<script>
+{
+    // Save anything worth keeping with mb_<app>_ keys, inside try/catch.
+    const result = document.getElementById('result');
+    let count = 0;
+    document.getElementById('go').addEventListener('click', () => {
+        count += 1;
+        result.textContent = count;
+    });
+}
+</script>
+</body>
+</html>

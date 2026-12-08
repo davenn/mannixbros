@@ -13,29 +13,47 @@ There is **no build step, no framework, no package manager**. What is in
 | `site/index.html` | Home page, a grid of app cards → `mannixbros.com/` |
 | `site/<app>.html` | One file per app, HTML + CSS + JS inline → `mannixbros.com/<app>.html` |
 | `site/<app>/...` | Images or other files one app needs, if any |
+| `site/logo.webp`, `site/favicon.png`, `site/apple-touch-icon.png` | The logo, and the tab and home-screen icons made from it |
+| `templates/app.html` | Starting point for a new app. Not deployed |
 | `scripts/check-site.sh` | Guardrail that CI runs before every deploy. Not deployed |
 | `.github/workflows/deploy.yml` | Push to `main` → check, FTP upload of `site/`, then confirm it's live |
 | `README.md` | The owner's how-to. Keep it short and non-technical |
 
 ## Making a new app
 
-1. Create `site/<short-lowercase-name>.html`, one self-contained file. Start
-   from `dice.html` and keep its shape: the theme stamp script at the top of
-   `<head>`, the design tokens (`--page`, `--surface`, `--surface-2`,
-   `--border`, `--text-primary`, `--text-secondary`, `--text-muted`, light and
-   dark), DM Mono, and the `← Mannix Bros` back link and theme button.
-2. Add a card for it at the **top** of the grid in `site/index.html`: emoji,
-   name, one-line description, link `/<name>.html`.
+1. Copy `templates/app.html` to `site/<short-lowercase-name>.html` and build
+   the app in that one file. Keep the template's top bar (logo + "Mannix
+   Bros" linking home), its tokens and its building blocks (`.panel`,
+   `.btn`, inputs, `.big`).
+2. Add a card for it at the **top** of the grid in `site/index.html`, in the
+   shape shown in the comment there: name, one-line description, "Play →".
+   Card colours rotate on their own, and the "First app coming soon" box
+   hides itself once there is a card.
 3. Make it work well on a phone first. Most visits will be phones.
 4. Run `bash scripts/check-site.sh` and fix anything it reports.
 
 Deleting an app: delete its file (and folder, if any) and its card. The
 deploy removes it from the server too.
 
+## Look
+
+Everything follows the logo (`site/logo.webp`): a white pixel-lettered cube
+on near-black, with confetti in five colours.
+
+- **Dark only**: page `#0c0c0c`, white text and 2px white borders. No light
+  theme and no theme switch.
+- **Confetti colours** are the only accents: red `#eb001d`, orange
+  `#eb4b14`, yellow `#fdda00`, green `#26db6e`, cyan `#09bfdc` (the tokens
+  `--red` … `--cyan`). Each app picks one as `--accent`.
+- **Type**: Silkscreen (pixel font) for titles, buttons and big numbers;
+  DM Mono for everything you read.
+- **Pixel shapes**: square corners, hard offset shadows in a confetti colour
+  (`6px 6px 0`), no blur, no gradients, no rounded corners.
+
 ## Rules
 
 - Prefer apps that keep their data in the browser (`localStorage`, keys
-  prefixed `mb_`). That needs no server and can't break anything else.
+  prefixed `mb_<app>_`). That needs no server and can't break anything else.
 - **Server code (PHP) and databases:** the hosting is shared with davenn.com,
   the repo owner Davenn's site, on the same account. PHP here could read that
   site's files, so ask the user before adding the first PHP file. Never read,
@@ -58,7 +76,7 @@ about a minute.
 When the user says **"deploy"**: run the check, commit, and get the commit
 onto `main` (if you are working on another branch, merge it into `main` and
 push `main`). Then confirm the Actions run passed, if you can see it, and give
-the user the live link(s), e.g. `https://mannixbros.com/dice.html`. Without
+the user the live link(s), e.g. `https://mannixbros.com/tipsplit.html`. Without
 "deploy" (or a clear equivalent), don't push to `main`.
 
 If the run fails, read which step failed:

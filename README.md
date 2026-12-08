@@ -26,15 +26,15 @@ later it's live. You don't need to write any code.
 2. **Look at it.** On a computer, open the new file from `site/` in your
    browser. On the web, ask *"show me a screenshot"*.
 3. **Ask for changes** until you like it: *"make the buttons bigger"*,
-   *"add a dark mode"*, *"save my last 5 results"*.
+   *"add a sound when you win"*, *"save my last 5 results"*.
 4. **Say "deploy".**
 5. **About a minute later it's live** at `mannixbros.com/<app-name>.html`,
    with a card on your home page.
 
 ## Other things you can say
 
-- *"Change the home page title / colors / tagline, then deploy."*
-- *"Delete the dice app and deploy."*
+- *"Change the home page tagline, then deploy."*
+- *"Delete the tip calculator and deploy."*
 - *"Undo the last change and deploy."*
 - *"What apps do I have so far?"*
 
