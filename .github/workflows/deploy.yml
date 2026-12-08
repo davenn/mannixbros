@@ -85,6 +85,7 @@ jobs:
               exit 0
             fi
             got="$got, $missing of $(wc -l < local.txt) lines missing"
+            grep -Fxv -f live.txt local.txt | head -3 | sed 's/^/  missing line: /'
             title=$(grep -o '<title>[^<]*' live.html 2>/dev/null | head -1 | cut -c8-)
             echo "Not showing the home page yet: $url -> $got, title: ${title:-none}"
           done
