@@ -13,7 +13,7 @@ There is **no build step, no framework, no package manager**. What is in
 | `site/index.html` | Home page, a grid of app cards → `mannixbros.com/` |
 | `site/<app>.html` | One file per app, HTML + CSS + JS inline → `mannixbros.com/<app>.html` |
 | `site/<app>/...` | Images or other files one app needs, if any |
-| `site/logo.webp`, `site/favicon.png`, `site/apple-touch-icon.png` | The logo, and the tab and home-screen icons made from it |
+| `site/logo.webp`, `site/favicon.svg`, `site/favicon.png`, `site/apple-touch-icon.png` | The logo, and the icons made from it: the tab icon is transparent, a white cube on dark tab bars and a dark one on light (the SVG switches; the PNG, dark, is for browsers without SVG icons); the home-screen icon stays on black because phones fill transparency anyway |
 | `templates/app.html` | Starting point for a new app. Not deployed |
 | `scripts/check-site.sh` | Guardrail that CI runs before every deploy. Not deployed |
 | `.github/workflows/deploy.yml` | Push to `main` → check, FTP upload of `site/`, then confirm it's live |
