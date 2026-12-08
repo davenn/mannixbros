@@ -61,33 +61,33 @@ h1 {
 }
 .tagline { color: var(--text-secondary); margin-top: 10px; }
 
-/* Confetti falls across the whole screen, behind everything. The logo image
-   has its own black square, so it is blended with the page ("lighten") to
-   let pieces show through it instead of revealing the square's edges. */
-.confetti {
+/* Confetti falls like an 80s video game: drawn on a low-resolution screen
+   blown up 4x, so every piece is chunky pixels on a grid, moving in steps at
+   a low frame rate, with faint CRT scanlines. It sits behind everything. The
+   logo image has its own black square, so it is blended with the page
+   ("lighten") to let pieces show through it instead of revealing the square. */
+.screen {
     position: fixed;
     inset: 0;
     z-index: -1;
     overflow: hidden;
     pointer-events: none;
 }
-.confetti i {
+.screen canvas {
     position: absolute;
-    top: -24px;
-    width: var(--w);
-    height: calc(var(--w) * 0.75);
-    clip-path: polygon(0 35%, 55% 0, 100% 65%, 45% 100%);
-    animation: fall var(--d) linear var(--delay) infinite;
-    will-change: transform;
+    left: 0;
+    top: 0;
+    image-rendering: crisp-edges;
+    image-rendering: pixelated;
 }
-@keyframes fall {
-    0%   { transform: translate(0, -5vh) rotate(0deg); }
-    25%  { transform: translate(var(--sway), 25vh) rotate(calc(var(--r) * 0.25)); }
-    50%  { transform: translate(0, 55vh) rotate(calc(var(--r) * 0.5)); }
-    75%  { transform: translate(calc(var(--sway) * -1), 85vh) rotate(calc(var(--r) * 0.75)); }
-    100% { transform: translate(0, 115vh) rotate(var(--r)); }
+.screen::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    /* Lines in the page colour itself: invisible on the background, so the
+       logo's square never shows, but they cut through each lit pixel. */
+    background: repeating-linear-gradient(to bottom, transparent 0 3px, rgba(12, 12, 12, 0.6) 3px 4px);
 }
-@media (prefers-reduced-motion: reduce) { .confetti i { animation: none; } }
 .hero img { mix-blend-mode: lighten; }
 
 /* ── Apps ── */
@@ -153,7 +153,7 @@ footer {
 </head>
 <body>
 
-<div class="confetti" aria-hidden="true"></div>
+<div class="screen" aria-hidden="true"><canvas></canvas></div>
 
 <header class="hero">
     <img src="/logo.webp" width="500" height="500" alt="Mannix Bros logo: a white pixel cube with the letters MB">
@@ -182,28 +182,81 @@ footer {
 
 <script>
 {
-    // Scatter confetti in the logo's colours. Negative delays start each piece
-    // part-way through its fall, so the screen is already full on load.
-    const box = document.querySelector('.confetti');
-    const colours = ['--red', '--orange', '--yellow', '--green', '--cyan'];
+    const cv = document.querySelector('.screen canvas');
+    const ctx = cv.getContext('2d');
+    const PX = 4;    // one chunky pixel, in CSS pixels
+    const FPS = 12;  // a low frame rate makes the motion step like old hardware
+    const css = getComputedStyle(document.documentElement);
+    const COLOURS = ['--red', '--orange', '--yellow', '--green', '--cyan'].map(v => css.getPropertyValue(v).trim());
+
+    // Sprite frames of one piece flipping over as it falls ('#' = lit pixel):
+    // wide, narrow, edge-on, then the same mirrored, like a flip-book.
+    const A = ['.###', '###.'], B = ['.##', '##.'], C = ['##'], D = ['##.', '.##'], E = ['###.', '.###'];
+    const FRAMES = [A, B, C, D, E, D, C, B].map(rows =>
+        rows.flatMap((row, y) => [...row].flatMap((ch, x) => ch === '#' ? [[x, y]] : [])));
+
     const still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const count = Math.round(Math.min(40, Math.max(14, window.innerWidth / 34)));
-    const r = (lo, hi) => lo + Math.random() * (hi - lo);
-    let html = '';
-    for (let i = 0; i < count; i++) {
-        const style = [
-            'left:' + r(0, 100).toFixed(1) + '%',
-            '--w:' + r(9, 18).toFixed(1) + 'px',
-            '--d:' + r(8, 16).toFixed(1) + 's',
-            '--delay:' + (-r(0, 16)).toFixed(1) + 's',
-            '--sway:' + Math.round(r(20, 70)) + 'px',
-            '--r:' + Math.round((Math.random() < 0.5 ? -1 : 1) * r(300, 900)) + 'deg',
-            'background:var(' + colours[i % colours.length] + ')',
-            still ? 'top:' + r(0, 100).toFixed(1) + '%' : ''
-        ].join(';');
-        html += '<i style="' + style + '"></i>';
+    const rnd = n => Math.floor(Math.random() * n);
+    let W = 0, H = 0, tick = 0;
+    const pieces = [];
+
+    function spawn(p, anywhere) {
+        p.s = Math.random() < 0.3 ? 2 : 1;      // big pieces are "nearer", so faster
+        p.x = rnd(W);
+        p.y = anywhere ? rnd(H) : -3 * p.s;
+        p.every = p.s === 2 ? 1 : 1 + rnd(2);   // ticks per step down
+        p.frame = rnd(FRAMES.length);
+        p.spin = 2 + rnd(3);                     // ticks per sprite frame
+        p.drift = Math.random() < 0.5 ? -1 : 1;
+        p.colour = COLOURS[rnd(COLOURS.length)];
+        return p;
     }
-    box.innerHTML = html;
+
+    function size() {
+        W = Math.ceil(innerWidth / PX);
+        H = Math.ceil(innerHeight / PX);
+        cv.width = W;
+        cv.height = H;
+        cv.style.width = W * PX + 'px';
+        cv.style.height = H * PX + 'px';
+        const want = Math.round(Math.min(40, Math.max(14, innerWidth / 34)));
+        while (pieces.length < want) pieces.push(spawn({}, true));
+        pieces.length = want;
+    }
+
+    function draw() {
+        ctx.clearRect(0, 0, W, H);
+        for (const p of pieces) {
+            ctx.fillStyle = p.colour;
+            for (const [x, y] of FRAMES[p.frame]) ctx.fillRect(p.x + x * p.s, p.y + y * p.s, p.s, p.s);
+        }
+    }
+
+    function step() {
+        tick++;
+        for (const p of pieces) {
+            if (tick % p.every === 0) p.y += p.s;
+            if (tick % p.spin === 0) p.frame = (p.frame + 1) % FRAMES.length;
+            if (tick % 10 === 0) {
+                if (Math.random() < 0.3) p.drift = -p.drift;
+                p.x = (p.x + p.drift + W) % W;
+            }
+            if (p.y > H) spawn(p, false);
+        }
+        draw();
+    }
+
+    size();
+    draw();
+    addEventListener('resize', () => { size(); draw(); });
+    if (!still) {
+        let last = 0;
+        const loop = t => {
+            if (t - last >= 1000 / FPS) { last = t; step(); }
+            requestAnimationFrame(loop);
+        };
+        requestAnimationFrame(loop);
+    }
 }
 </script>
 
