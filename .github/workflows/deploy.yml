@@ -5,7 +5,7 @@
 #   site/index.html  -> https://mannixbros.com/
 #   site/x.html      -> https://mannixbros.com/x.html
 #
-# After uploading, the last step fetches mannixbros.com and compares it with
+# After uploading, the last step fetches mannixbros.com and checks it against
 # site/index.html, so a green run means the site really shows this version.
 
 name: Deploy to mannixbros.com
@@ -75,10 +75,16 @@ jobs:
           for url in https://mannixbros.com/ http://mannixbros.com/; do
             rm -f live.html
             got=$(curl -sL --max-time 20 -o live.html -w 'HTTP %{http_code} from %{remote_ip}' "$url" 2>&1) || got="no answer ($got)"
-            if cmp -s live.html site/index.html; then
+            # Every line of site/index.html must be on the live page. Line
+            # endings are ignored, and so are lines the host adds.
+            tr -d '\r' < site/index.html > local.txt
+            tr -d '\r' < live.html > live.txt 2>/dev/null || : > live.txt
+            missing=$(grep -Fxvc -f live.txt local.txt || true)
+            if [ -s live.txt ] && [ "$missing" = 0 ]; then
               echo "Live: $url"
               exit 0
             fi
+            got="$got, $missing of $(wc -l < local.txt) lines missing"
             title=$(grep -o '<title>[^<]*' live.html 2>/dev/null | head -1 | cut -c8-)
             echo "Not showing the home page yet: $url -> $got, title: ${title:-none}"
           done
