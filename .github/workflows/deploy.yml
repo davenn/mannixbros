@@ -73,12 +73,14 @@ jobs:
         run: |
           sleep 5
           for url in https://mannixbros.com/ http://mannixbros.com/; do
-            curl -sL --max-time 20 -o live.html "$url" || true
+            rm -f live.html
+            got=$(curl -sL --max-time 20 -o live.html -w 'HTTP %{http_code} from %{remote_ip}' "$url" 2>&1) || got="no answer ($got)"
             if cmp -s live.html site/index.html; then
               echo "Live: $url"
               exit 0
             fi
-            echo "Not showing the home page yet: $url"
+            title=$(grep -o '<title>[^<]*' live.html 2>/dev/null | head -1 | cut -c8-)
+            echo "Not showing the home page yet: $url -> $got, title: ${title:-none}"
           done
           echo "::error::Uploaded, but mannixbros.com doesn't show the home page. If the domain was set up in the last day, DNS or HTTPS may still be settling: run this again later. Otherwise the FTP login opens a different folder from the one mannixbros.com serves."
           exit 1
