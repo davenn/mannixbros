@@ -1,6 +1,6 @@
 # Mannix Bros: how to ship an idea
 
-Your site: **https://davenn.com/mannixbros.html**
+Your site: **https://mannixbros.com**
 
 You describe an app, Claude Code builds it, you say "deploy", and a minute
 later it's live. You don't need to write any code.
@@ -23,13 +23,13 @@ later it's live. You don't need to write any code.
 
 1. **Describe it in plain words.** For example:
    *"Make a new app: a tip calculator that splits the bill between friends."*
-2. **Look at it.** On a computer, open the new file from `site/mannixbros/`
-   in your browser. On the web, ask *"show me a screenshot"*.
+2. **Look at it.** On a computer, open the new file from `site/` in your
+   browser. On the web, ask *"show me a screenshot"*.
 3. **Ask for changes** until you like it: *"make the buttons bigger"*,
    *"add a dark mode"*, *"save my last 5 results"*.
 4. **Say "deploy".**
-5. **About a minute later it's live** at
-   `davenn.com/mannixbros/<app-name>.html`, with a card on your home page.
+5. **About a minute later it's live** at `mannixbros.com/<app-name>.html`,
+   with a card on your home page.
 
 ## Other things you can say
 
@@ -41,11 +41,10 @@ later it's live. You don't need to write any code.
 ## If something goes wrong
 
 - **The deploy failed.** You'll see a red ❌ on the repo's **Actions** tab.
-  Nothing on the live site changed. Tell Claude *"the deploy failed, fix it"*.
+  Tell Claude *"the deploy failed, fix it"*. It will tell you if it's
+  something only Davenn can fix (like the FTP login).
 - **The live page looks old.** Refresh: pull down on a phone, or
   Ctrl/Cmd + Shift + R on a computer.
-- **It says "Missing repository secrets".** That one's for Davenn to fix,
-  not you.
 
 ## Idea starters
 
@@ -56,8 +55,6 @@ a lot.
 
 ## House rules (Claude already knows these)
 
-- Your apps live in `site/mannixbros/`. The rest of davenn.com shares the
-  same server, so Claude won't touch anything outside that.
-- Apps save data in the browser on each device. Shared data, logins and
-  anything needing a server wait until mannixbros.com is set up.
+- Apps save data in the browser on each device. Want shared data or logins
+  across devices? Ask Davenn to set up a database first.
 - Never paste a password or API key into a chat or a file.

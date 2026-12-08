@@ -118,9 +118,9 @@ footer a { color: inherit; }
 
 <main>
     <!-- APPS: one <a class="card"> per app, newest first.
-         Each app is one file: site/mannixbros/<name>.html -->
+         Each app is one file: site/<name>.html -->
     <div class="grid">
-        <a class="card" href="/mannixbros/dice.html">
+        <a class="card" href="/dice.html">
             <div class="emoji">🎲</div>
             <h2>Dice</h2>
             <p>Tap to roll two dice. The starter example: keep it, change it, or delete it.</p>
@@ -128,7 +128,7 @@ footer a { color: inherit; }
     </div>
 </main>
 
-<footer>Hosted on <a href="/">davenn.com</a></footer>
+<footer>mannixbros.com</footer>
 
 <script>
 (function () {
@@ -141,28 +141,6 @@ footer a { color: inherit; }
         try { localStorage.setItem('mb_theme', t); } catch (e) {}
         label();
     });
-})();
-</script>
-<script>
-// Anonymous page-view count (see /privacy.html): no cookies, nothing stored on
-// this device. Skipped for Do Not Track, Global Privacy Control, automated
-// browsers, and any device opted out from the stats page.
-(function () {
-    try {
-        var n = navigator, de = document.documentElement;
-        if (!n.sendBeacon || n.webdriver || n.globalPrivacyControl || n.doNotTrack === '1') return;
-        try { if (localStorage.getItem('an_optout') === '1') return; } catch (e) {}
-        var mq = function (q) { return !!(window.matchMedia && matchMedia(q).matches); };
-        var s = Math.min(screen.width, screen.height), t = de.getAttribute('data-theme');
-        n.sendBeacon('/api.php?action=an_hit', JSON.stringify({
-            p: location.pathname,
-            r: document.referrer,
-            d: mq('(pointer: coarse)') ? (s < 600 ? 'mobile' : 'tablet') : 'desktop',
-            i: mq('(display-mode: standalone)') || n.standalone === true,
-            t: t === 'light' || t === 'dark' ? t : (mq('(prefers-color-scheme: dark)') ? 'dark' : 'light'),
-            l: n.language
-        }));
-    } catch (e) {}
 })();
 </script>
 </body>
